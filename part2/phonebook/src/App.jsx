@@ -49,12 +49,14 @@ const App = () => {
           setNewNumber('')
           showMessage(`Updated ${returnedPerson.name}`)
         })
-        .catch(() => {
-          showMessage(
-            `Information of ${existing.name} has already been removed from server`,
-            'error'
-          )
-          setPersons(persons.filter((p) => p.id !== existing.id))
+        .catch((error) => {
+          const msg =
+            error.response?.data?.error ||
+            `Information of ${existing.name} has already been removed from server`
+          showMessage(msg, 'error')
+          if (error.response?.status === 404) {
+            setPersons(persons.filter((p) => p.id !== existing.id))
+          }
         })
       return
     }
@@ -64,12 +66,17 @@ const App = () => {
       number: newNumber,
     }
 
-    personService.create(personObject).then((returnedPerson) => {
-      setPersons(persons.concat(returnedPerson))
-      setNewName('')
-      setNewNumber('')
-      showMessage(`Added ${returnedPerson.name}`)
-    })
+    personService
+      .create(personObject)
+      .then((returnedPerson) => {
+        setPersons(persons.concat(returnedPerson))
+        setNewName('')
+        setNewNumber('')
+        showMessage(`Added ${returnedPerson.name}`)
+      })
+      .catch((error) => {
+        showMessage(error.response?.data?.error || 'Could not add person', 'error')
+      })
   }
 
   const handleDelete = (person) => {
