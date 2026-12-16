@@ -8,7 +8,8 @@
     "start": "node index.js",
     "dev": "node --watch index.js",
     "test": "node --test",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "build:ui": "npm --prefix ../../part2/phonebook install && npm --prefix ../../part2/phonebook run build && node -e \"const fs=require('fs'); fs.rmSync('dist',{recursive:true,force:true}); fs.cpSync('../../part2/phonebook/dist','dist',{recursive:true})\""
   },
   "dependencies": {
     "cors": "^2.8.5",
